@@ -1724,6 +1724,46 @@ a.lnk:hover{color:#FFA0B4 !important}
 .splat button.on{background:rgba(255,46,84,.28) !important;color:#fff !important}
 .rc-th .sc.s-hi,.badge.s-hi{background:linear-gradient(135deg,#FF2E54,#E0183E) !important;color:#fff !important;border:1px solid rgba(255,180,195,.35) !important}
 
+/* Settings & AI Team Panel (Liquid Glass legibility) */
+.set-nav,.set-body{
+  background:var(--glass-surface) !important;
+  backdrop-filter:blur(28px) saturate(190%);-webkit-backdrop-filter:blur(28px) saturate(190%);
+  border:1px solid var(--glass-ring) !important;
+  box-shadow:var(--glass-spec),0 14px 36px rgba(0,0,0,.38) !important;
+  border-radius:20px;
+}
+.set-nav{padding:10px}
+.set-body{padding:24px}
+.set-link:hover{background:rgba(255,255,255,.09) !important}
+.set-link.on{background:rgba(255,46,84,.22) !important;border:1px solid rgba(255,105,135,.36)}
+.set-link small{color:rgba(226,220,228,.78) !important}
+.set-sec .help,.set-load{color:rgba(248,250,252,.82) !important}
+.ai-team-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:16px 0}
+.ai-role-card{
+  background:rgba(16,9,15,.58);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:14px;
+  display:flex;flex-direction:column;gap:6px;
+}
+.ai-role-card b{color:#fff;font-size:14px}
+.ai-role-card p{margin:0;font-size:12.5px;color:rgba(226,220,228,.82);line-height:1.45}
+.ai-role-card .role-models{margin-top:auto;padding-top:6px;font-size:12px;color:rgba(226,220,228,.78);overflow-wrap:anywhere}
+.ai-role-card .role-models b{font-size:12px;color:#FF8BA3}
+.key-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.key-item{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding:10px 14px;border-radius:12px;
+  background:rgba(16,9,15,.58);border:1px solid rgba(255,255,255,.16);
+}
+.key-info{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}
+.key-badge{font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;letter-spacing:.02em}
+.key-text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;color:#F8FAFC}
+.pro-tips{
+  margin-top:20px;padding:14px 16px;border-radius:14px;
+  background:rgba(16,9,15,.52);border:1px solid rgba(255,255,255,.14);
+}
+.pro-tips h4{margin:0 0 8px;font-size:13.5px;color:#fff}
+.pro-tips ul{margin:0;padding-left:18px;display:grid;gap:6px;font-size:12.5px;color:rgba(226,220,228,.86);line-height:1.45}
+.pro-tips a{color:#FF6B8A;font-weight:600}
+
 @media (max-width:900px){
   .app,.app.mini{padding:0;gap:0}
   .side{height:100vh !important;border-radius:0 24px 24px 0 !important}
@@ -3950,11 +3990,12 @@ const setTabs = () => [
 function aiHints() {
   const k = S.ai, sel = $("#ai_provider"); if (!k || !sel) return;
   const pv = k.providers.find(x => x.id === sel.value) || k.providers[0], same = pv.id === k.provider;
-  $("#ai_key").placeholder = same && k.has_key ? `Saved${k.key_hint ? ", ends in " + k.key_hint : ""}. Paste a new key to replace it` : pv.needs_key ? "Paste your key" : "Not needed";
-  $("#ai_keyhint").innerHTML = pv.key_url ? `${pv.needs_key ? "Get a key at" : "Set it up at"} <a href="${esc(pv.key_url)}" target="_blank" rel="noopener">${esc(pv.key_url.replace("https://", ""))}</a>. The key stays on this server and is never shown again.` : "The key stays on this server and is never shown again.";
-  $("#ai_model").placeholder = pv.example ? "For example " + pv.example : "The model id, exactly as the service names it";
-  $("#ai_base").placeholder = pv.address || "http://127.0.0.1:1234/v1";
-  $("#ai_basewrap").hidden = pv.id !== "custom" && !(same && k.base_url);
+  const keyIn = $("#ai_key"), keyHint = $("#ai_keyhint"), modelIn = $("#ai_model"), baseIn = $("#ai_base"), baseWrap = $("#ai_basewrap");
+  if (keyIn) keyIn.placeholder = same && k.has_key ? `Saved${k.key_hint ? ", ends in " + k.key_hint : ""}. Paste a new key to replace it` : pv.needs_key ? "Paste your key" : "Not needed";
+  if (keyHint) keyHint.innerHTML = pv.key_url ? `${pv.needs_key ? "Get a key at" : "Set it up at"} <a href="${esc(pv.key_url)}" target="_blank" rel="noopener">${esc(pv.key_url.replace("https://", ""))}</a>. The key stays on this server and is never shown again.` : "The key stays on this server and is never shown again.";
+  if (modelIn) modelIn.placeholder = pv.example ? "For example " + pv.example : "The model id, exactly as the service names it";
+  if (baseIn) baseIn.placeholder = pv.address || "http://127.0.0.1:1234/v1";
+  if (baseWrap) baseWrap.hidden = pv.id !== "custom" && !(same && k.base_url);
 }
 async function drawSettings() {
   const box = $("#sform"); if (!box) return;
@@ -4570,7 +4611,7 @@ document.addEventListener("click", async e => {
     if (a === "aimodels") {
       b.disabled = true;
       try {
-        const r = await send("/api/ai/models", {provider: $("#ai_provider").value, base_url: $("#ai_base").value, key: $("#ai_key").value});
+        const r = await send("/api/ai/models", {provider: $("#ai_provider").value, base_url: $("#ai_base").value, key: $("#ai_key")?.value || ""});
         $("#ai_models").innerHTML = r.models.map(m => `<option value="${esc(m)}">`).join("");
         toast(r.models.length ? `${r.models.length} models found. Click the model box to pick one.` : "The service listed no models. Type the model yourself.", r.models.length ? "ok" : "");
         if (r.models.length) $("#ai_model").focus();
@@ -4580,7 +4621,7 @@ document.addEventListener("click", async e => {
     if (a === "aisave" || a === "aitest") {
       b.disabled = true;
       try {
-        if (a === "aisave") await send("/api/ai", {provider: $("#ai_provider").value, models: $("#ai_model").value, base_url: $("#ai_base").value, key: $("#ai_key").value}, "PUT");
+        if (a === "aisave") await send("/api/ai", {provider: $("#ai_provider").value, models: $("#ai_model").value, base_url: $("#ai_base").value, key: $("#ai_key")?.value || ""}, "PUT");
         let ok = null, why = "";
         try { ok = await send("/api/ai/test"); } catch (err) { why = err.message; }
         S.status = await api("/api/status"); drawShell(); await drawSettings();
